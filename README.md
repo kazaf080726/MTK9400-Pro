@@ -1,161 +1,82 @@
-# MTK9400 Pro
+# MTK DeepLoader（MTK9400 Pro · 重构版 v2.0.0）
 
-面向 MediaTek MT6991 / MT9400（OPPO / OnePlus 等机型）的 Windows 图形化维护工具。
+面向 MediaTek **MT6991（天玑 9400 / 9400+，OPPO / OnePlus 等机型）** 的 Windows 图形化维护 / 刷机工具。
 
-本项目是社区维护版本，不是 OPPO、OnePlus、MediaTek 官方工具。
+本仓库是 **MTK9400 Pro 的下一代版本**：上一代（v1.0.0）的源码已全部替换为重写后的新实现
+（PySide6 + Qt Quick / QML 现代化 UI）。旧的 v1.0.0 Release 保留，新版本以 v2.0.0 迭代发布。
 
-> 重要：刷机、写 GPT、写分区、擦除都有风险。请先备份 nvram / nvdata / persist / proinfo / seccfg / frp / misc。作者不对变砖、数据丢失、IMEI 或校准丢失负责。
+> ⚠️ 社区维护版本，不是 OPPO、OnePlus、MediaTek 官方工具。刷机、写分区、擦除都有风险，
+> 请先备份 nvram / nvdata / persist / proinfo / seccfg / frp / misc 等关键分区。
+> 作者不对变砖、数据丢失、IMEI 或校准丢失负责。
+
+**作者：Kazaf-DeepSeek harness**
 
 ---
 
-## 文档
-
-完整使用说明：[docs/USAGE.md](docs/USAGE.md)
-
-架构：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-
-构建：[docs/BUILD.md](docs/BUILD.md)
-
-安全：[docs/SECURITY.md](docs/SECURITY.md)
-
-已知问题：[docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md)
-
-## 下载
-
-GitHub Release：
-
-https://github.com/kazaf080726/MTK9400-Pro/releases/tag/v1.0.0
-
-Release 只包含工具本体，不包含固件、资源包、救砖包或用户数据。
-
 ## 功能
 
-- COM / WinUSB 两种连接模式
-- Preloader / BROM / DA 连接
-- 读取设备信息、GPT、分区表
-- 分区读取 / 写入 / 擦除
-- GPT 备份、校验、恢复
-- 从完整 scatter 生成并写入 GPT
-- 无 GPT 时的 raw 绝对地址写入
-- 备份 manifest、SHA256、关键分区分组
-- 深度刷机：scatter / ZIP / OFP / payload / super
-- payload.bin 解包
-- OFP 解密
-- lpunpack / lpmake / simg2img
-- Android sparse 展开
-- 槽位 / vbmeta / ODM / Fastboot 辅助
+- **连接**：C16 / C17 两档（ColorOS 16/17 的 Preloader 差异，C17 跳过 0xE1 GET_ME_ID），
+  COM + WinUSB 自动检测；Fastboot 弹窗引导（确认后 `fastboot reboot` 进入 MTK 深刷）
+- **设备与分区表**：`printgpt` 读分区表（MT6991 实测：97 分区 / 476.69 GB / 4096 B 扇区）
+- **备份与恢复**：关键分区备份（18 个）、全部分区备份（manifest + SHA256 + 回读校验 + scatter.txt 导出）、
+  恢复备份、校验备份；每条写入路径都先询问「保留数据」
+- **刷入分区**：刷入所选分区（先选镜像 → 再选分区 → 确认）、按 Scatter 刷入、
+  自定义地址读写（实验性）、**系统包完整刷写（救砖）**
+  - 系统包完整刷写：选官方系统包 `images` 目录 → 自动映射：
+    A/B GPT 分区写双槽（`boot_a`+`boot_b` …），super 逻辑分区按 LP metadata 的 extent 直接写进 super
+    （`system_a`、`vendor_a` …），跳过 preloader → 可选清数据 → 重启
+- **GPT 分区表**：备份 / 校验 / 恢复（`ro` / `wo` 原命令，写前留备份、写后读回校验）、
+  从 Scatter 重建 GPT（实验性）
+- **工具页**：擦除分区（实验性）、恢复出厂设置（实验性）、A/B 槽位、vbmeta 修补、清除 FRP（实验性）、
+  BL 解锁 / 上锁、RPMB 读 / 写 / 擦、Preloader 读 / 写 / 擦、导出 BROM、生成密钥、
+  自定义地址读写、内存读写 da poke、super 解包 / 打包、重启设备
+- **深度刷机 · 功能大全**：95 条功能 / 术语 / 错误码手册
+- **体验**：双进度条（总进度 + 当前分区）、操作日志弹窗、**■ 停止** 按钮、只读自检
+- **super**：AOSP LP metadata 解析（18 个逻辑分区 + extents）、按 extent 解包到目录
 
-## 不包含
-
-本仓库**不包含**：
-
-```text
-官方固件
-救砖包
-super.img
-pgpt.bin / sgpt.bin
-nvram / nvdata / persist
-IMEI / 校准数据
-OPLUS 资源包
-payload-dumper.exe / lpmake.exe 等第三方二进制
-platform-tools
-```
-
-运行前需要自行准备：
-
-- 与机型匹配的资源包（DA / Preloader / auth）
-- `app/tools`：payload-dumper、lpunpack、lpmake、simg2img、lpdump
-- `app/platform-tools`：adb、fastboot
-- 目标机型的完整 scatter 或 GPT 备份
-
-## 构建
-
-见 [docs/BUILD.md](docs/BUILD.md)。
-
-```powershell
-cd app
-python -m PyInstaller --noconfirm --clean --onefile --windowed `
-  --name MTK9400Pro --icon icon.ico `
-  --paths .. --paths . `
-  --add-data "..\mtkclient\Loader\OPLUS_DA_mt6991.bin;mtkclient\Loader" `
-  --add-data "..\mtkclient\Loader\OPLUS_mt6991.auth;mtkclient\Loader" `
-  --add-data "..\mtkclient\payloads;mtkclient\payloads" `
-  --add-data "..\mtkclient\Windows;mtkclient\Windows" `
-  --add-data "..\mtkclient\Library\Filesystem\bin;mtkclient\Library\Filesystem\bin" `
-  --add-data "icon.ico;." `
-  --add-data "platform-tools;platform-tools" `
-  --add-data "tools;tools" `
-  launcher_v2.py
-```
-
-## 测试
-
-```powershell
-cd app
-python -m unittest discover -s tests -p "test_v2_*.py"
-```
-
-预期：
+## 目录结构
 
 ```text
-27 tests OK
+app/                 新版 UI + 后端（PySide6 + Qt Quick / QML）
+  main.py            入口（GUI；`--mtk` 时转发到内置 mtkclient CLI）
+  backend/           bridge.py（状态机 / 全部功能）、engine_runner.py、session.py、
+                     superparse.py、gptimg.py、catalog.py、paths.py
+  qml/               Main.qml、pages/*（9 页）、components/*、theme/
+  python_pin.py      运行环境锁（源码运行固定 Python 3.13.14）
+  mtk_deps.py        打包用第三方依赖清单
+engine/              底层引擎：Xyzstk/mtkclient（bkerler fork，含 DA1 HeapBait，PR #414）
+                      + Loader（OPLUS_DA_mt6991.bin / auth / 其它 DA）+ payloads
+tools/platform-tools 内置 fastboot 等（官方 platform-tools）
+build_exe.py         一键打包单文件 exe（PyInstaller onefile）
+selfcheck.py         全量自检脚本（QML/命令/内置文件/exe 实测）
+run.cmd              源码启动（锁定 Python 3.13.14）
 ```
 
-## 架构
+## 运行
 
-见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
-
-核心入口：
+源码运行（本机固定 Python 3.13.14 + venv，见 `run.cmd`）：
 
 ```text
-app/launcher_v2.py
-app/v2/main.py
-app/v2/gpt.py
-app/v2/backup.py
-app/v2/firmware.py
-app/v2/flash_page.py
+run.cmd
 ```
 
-## 安全边界
+构建 exe（全部依赖内置，单文件）：
 
-- 所有外部路径都经过 `app/v2/paths.py`
-- ZIP 拒绝路径穿越和符号链接
-- sparse / OFP 有 64 GB 上限
-- GPT 写入先写备份、再写主表、再读回
-- raw 模式必须备份或显式确认
-- 不自动写 nvram / nvdata / persist
+```text
+python build_exe.py        →  dist\MTKDeepLoader.exe
+python selfcheck.py        →  自检（应全 PASS）
+```
 
-详见 [docs/SECURITY.md](docs/SECURITY.md)。
+## 说明
 
-## 已知限制
+- 所有设备命令均来自 mtkclient 原有子命令（`printgpt` `r` `w` `e` `es` `ro` `wo` `reset` `da …`），
+  不自定义命令；界面与流程参考 SP Flash Tool / 旧版 MTK9400-Pro 等老工具。
+- 已知限制：
+  - 该机 DA 的 erase（`e` / `es`）会回 `xread: Wrong length` → 擦除 / 恢复出厂 / 清除 FRP 均标注为**实验性**
+  - 从 Scatter 重建 GPT 标注为**实验性**（需要含 pgpt/sgpt 的完整 scatter）
+  - 仅支持 MT6991 / 天玑 9400 系列（内置 DA 为 OPLUS_DA_mt6991）
+- 设备读写依赖 `engine/mtkclient/Loader/OPLUS_DA_mt6991.bin` 与 `OPLUS_mt6991.auth`。
 
-- 仓库不含完整 GPT/scatter；GPT 丢失时不能只靠本仓库恢复
-- GPT 重建使用 EFI Basic Data 和随机 GUID，不是原厂逐字节复制
-- 没有真实手机写后回归
-- 普通分区写入后没有逐分区读回
-- 固件没有强制 SHA256
+## 许可
 
-详见 [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md)。
-
-## 许可证
-
-GNU General Public License v3.0。
-
-本项目基于 [bkerler/mtkclient](https://github.com/bkerler/mtkclient) 和社区资料。
-
-第三方组件：
-
-- payload-dumper-go：GPLv3
-- AOSP lp 工具：Apache / AOSP 许可
-- Qt / PySide6：LGPLv3
-- OPLUS DA/auth：来自设备资源包，仅用于设备维护
-
-完整说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
-
-## 免责声明
-
-本工具仅用于**自己拥有或获授权的设备**的维护、备份和恢复。
-
-不得用于绕过他人设备的安全机制、盗取数据或非法维修。
-
-使用即表示你理解并承担全部风险。
+GPLv3（见 `LICENSE`）。第三方组件见 `THIRD_PARTY_NOTICES.md`。

@@ -4,35 +4,21 @@ __pycache__/
 .venv/
 venv/
 
-# PyInstaller
-app/build/
-app/dist/
-app/v2_build/
-app/v2_dist/
-app/gui_build/
-app/gui_dist/
-app/gui2_build/
-app/gui2_dist/
-app/gui3_build/
-app/gui3_dist/
-*.spec.bak
+# PyInstaller / build artifacts
+_build_stage/
+_build_work/
+dist/
+build/
 
-# Runtime data / personal
-MTK9400_Data/
-backup*/
+# Runtime data
+_ai-workspace/
+MTKDeepLoader_Data/
+backups/
 logs/
-read/
-write/
-rescue/
 *.log
-*.bin
-*.img
-*.7z
-*.zip
-
-# Local tools (third-party binaries)
-app/tools/*.exe
-app/platform-tools/
+.state
+.state.*
+hwparam.json
 
 # OS
 Thumbs.db
