@@ -30,7 +30,7 @@ Item {
                 Repeater {
                     model: [
                         { t: "擦除分区", i: "⌫", d: "【实验性】e <分区> / es <分区> <扇区数>；这台 DA 的 erase 实测报 xread: Wrong length → 失败（DA 侧问题，不是封装问题）。", risk: "实验性", tone: "warn" },
-                        { t: "恢复出厂设置", i: "↺", d: "【实验性】擦 userdata + metadata（+cache）；走同一条 e 擦除路径，这台 DA 实测会失败。", risk: "实验性", tone: "warn" },
+                        { t: "恢复出厂设置", i: "↺", d: "【当前工具无法实现】清除数据（userdata + metadata）。这台 DA 的 erase 不支持 → 请用 Recovery：清除数据 → 格式化数据分区。", risk: "无法实现", tone: "warn" },
                         { t: "重启设备", i: "⟳", d: "重启到系统 / Recovery / Fastboot / BROM（crash）。拔线前先等日志跑完。", risk: "安全", tone: "good" },
                         { t: "A/B 槽位", i: "⇄", d: "查看当前槽位；改 misc 的 0x800 两个字节，设成 A 或 B。", risk: "写入", tone: "warn" },
                         { t: "vbmeta 修补", i: "◇", d: "da vbmeta <0-3>：处理 verified boot 校验（4 个档位）。", risk: "写入", tone: "warn" },

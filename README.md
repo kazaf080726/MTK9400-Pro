@@ -73,6 +73,7 @@ python selfcheck.py        →  自检（应全 PASS）
   不自定义命令；界面与流程参考 SP Flash Tool / 旧版 MTK9400-Pro 等老工具。
 - 已知限制：
   - 该机 DA 的 erase（`e` / `es`）会回 `xread: Wrong length` → 擦除 / 恢复出厂 / 清除 FRP 均标注为**实验性**
+  - **清除数据（不保留数据 / 恢复出厂设置）当前工具无法实现**（DA erase 不支持）→ 请用 Recovery：清除数据 → 格式化数据分区
   - 从 Scatter 重建 GPT 标注为**实验性**（需要含 pgpt/sgpt 的完整 scatter）
   - 仅支持 MT6991 / 天玑 9400 系列（内置 DA 为 OPLUS_DA_mt6991）
 - 设备读写依赖 `engine/mtkclient/Loader/OPLUS_DA_mt6991.bin` 与 `OPLUS_mt6991.auth`。

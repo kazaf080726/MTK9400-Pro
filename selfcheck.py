@@ -105,6 +105,8 @@ def bridge_check():
     qmlmain = read(os.path.join(APP, "qml", "Main.qml"))
     chk("connect 成功后也设置 _gpt_total（GPT 备份依赖）", src.count('self._gpt_total = {"disk_size"') >= 2)
     chk("清除 FRP 标注实验性", "【实验性】清除 FRP" in src)
+    chk("清除数据标注【当前工具无法实现】", "当前工具无法实现" in src and "当前工具无法实现" in read(os.path.join(APP, "qml", "pages", "ToolsPage.qml")))
+    chk("不保留数据不再调用会失败的 e（改为 _clear_data_unavailable）", src.count("_clear_data_unavailable()") >= 3)
     chk("操作弹窗有「停止」按钮 → cancelOp", "backend.cancelOp()" in qmlmain and "def cancelOp" in src)
     chk("操作循环里检查 _cancel（可中断）", src.count("self._cancel.is_set()") >= 5, "%d 处" % src.count("self._cancel.is_set()"))
     qmlflash = read(os.path.join(APP, "qml", "pages", "FlashPage.qml"))

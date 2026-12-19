@@ -1425,7 +1425,7 @@ class Bridge(QObject):
             return
         self.log("ok" if ok == len(files) else "err", "恢复完成：%d/%d 个分区" % (ok, len(files)))
         if not keep_data:
-            self._wipe_data_partitions()
+            self._clear_data_unavailable()
         self.toast.emit("恢复完成 %d/%d" % (ok, len(files)), "ok" if ok == len(files) else "err")
 
     # ---- GPT 分区表：备份 / 校验 / 恢复 / 从 Scatter 重建（照旧版 MTK9400-Pro 的 ro/wo 流程）----
@@ -1907,7 +1907,7 @@ class Bridge(QObject):
             self.log("warn", "⏹ 已停止（%d/%d 已完成）" % (step, total))
             return
         if not keep_data:
-            self._wipe_data_partitions()
+            self._clear_data_unavailable()
         self.log("ok" if fail == 0 else "err",
                  "系统包完整刷写：%d/%d 成功%s" % (ok, total, "" if fail == 0 else "，失败 %d" % fail))
         self.toast.emit("系统包刷写完成 %d/%d" % (ok, total), "ok" if fail == 0 else "err")
@@ -2009,9 +2009,9 @@ class Bridge(QObject):
             self.toast.emit("擦除 %s 完成" % name, "ok")
 
     def _do_factory_reset(self):
-        self._wipe_data_partitions()
-        self.log("ok", "恢复出厂设置完成（userdata / metadata 已擦）")
-        self.toast.emit("恢复出厂设置完成", "ok")
+        self._clear_data_unavailable()
+        self.log("warn", "恢复出厂设置：⚠ 当前工具无法实现（DA erase 不支持）→ 请用 Recovery：清除数据 → 格式化数据分区")
+        self.toast.emit("恢复出厂设置：当前工具无法实现（请用 Recovery）", "warn")
 
     @Slot(str)
     def runTool(self, name):
@@ -2037,10 +2037,13 @@ class Bridge(QObject):
                 self.log("warn", "【实验性】擦除分区：这 DA 的 erase（e/es）实测报 xread: Wrong length 失败；可用 w 写零 / 写回备份代替。")
                 self._start_op("擦除分区 %s" % n, lambda: self._do_erase(n))
             elif name == "恢复出厂设置":
-                if not self._confirm("恢复出厂设置", "【实验性】将擦除 userdata + metadata（+cache）—— 所有数据不可恢复！\n\n走 e 擦除路径，这台 DA 实测会失败。\n\n确定？"):
-                    return
-                self.log("warn", "【实验性】恢复出厂设置：走 e 擦除路径，这台 DA 实测会失败。")
-                self._start_op("恢复出厂设置", self._do_factory_reset)
+                QMessageBox.information(
+                    None, "恢复出厂设置 · 当前工具无法实现",
+                    "当前工具无法实现「清除数据」。\n\n"
+                    "这台 DA 的 erase（e / es）不支持：会等 100 多秒后报 xread: Wrong length。\n\n"
+                    "请用 Recovery：\n关机 → 按住 电源键 + 音量下 约 5 秒 → 清除数据 → 格式化数据分区 → 输入验证码")
+                self.log("warn", "恢复出厂设置：当前工具无法实现（DA erase 不支持）→ 请用 Recovery：清除数据 → 格式化数据分区")
+                return
             elif name == "vbmeta 修补":
                 mode, ok = QInputDialog.getItem(None, "vbmeta 修补", "模式 0-3：", ["0", "1", "2", "3"], 0, False)
                 if ok:
@@ -2209,6 +2212,13 @@ class Bridge(QObject):
         self.toast.emit("super 解包完成 %d 个" % len(out), "ok")
 
     # ---- flash (刷入) ----
+    def _clear_data_unavailable(self):
+        """「不保留数据」= 清除数据 → 当前工具无法实现（这台 DA 的 erase 不支持，e 会等 100 多秒后 xread: Wrong length）。
+        不执行 e，只提示去 Recovery 格式化数据分区。"""
+        self.log("warn", "清除数据：⚠ 当前工具无法实现（这台 DA 的 erase 不支持：xread: Wrong length）")
+        self.log("warn", "→ 请刷完后进 Recovery：关机 → 按住 电源键+音量下 约 5 秒 → 清除数据 → 格式化数据分区 → 输入验证码")
+        self.toast.emit("清除数据未执行：当前工具无法实现，请用 Recovery 格式化数据分区", "warn")
+
     def _wipe_data_partitions(self):
         """不保留数据：擦 userdata + metadata（FBE 密钥在 metadata，得一起清才算清干净）。"""
         present = {p["name"] for p in self._partitions}
@@ -2219,7 +2229,9 @@ class Bridge(QObject):
                 continue
             self.log("info", "不保留数据 → 擦除 %s（e %s）…" % (dn, dn))
             rc2, t2, _ = self._session.run_cmd(shlex.join(["e", dn]), timeout=1800, cancel=self._cancel)
-            self.log("ok" if rc2 == 0 else "err", "擦除 %s %s" % (dn, "完成" if rc2 == 0 else "失败 rc=%s" % rc2))
+            bad = (rc2 != 0) or ("xread: Wrong length" in t2) or ("Error on format" in t2) or ("Failed to format" in t2)
+            self.log("err" if bad else "info", "擦除 %s: rc=%s%s" % (dn, rc2, " 失败（DA erase 不支持）" if bad else "（若后面出现 xread/Error on format 即实际失败）"))
+        self.log("warn", "⚠ 提示：这台 DA 的 erase 实测不支持 → 清除数据请用 Recovery：清除数据 → 格式化数据分区")
 
     def _flash_confirm(self, plan_txt):
         """刷入前确认（参考 SP Flash Tool 的 Download Only / Format All+Download 思路）：
@@ -2230,9 +2242,9 @@ class Bridge(QObject):
             box.setWindowTitle("刷入前确认")
             box.setIcon(QMessageBox.Question)
             box.setText("即将写入以下分区：\n\n%s\n\n是否保留用户数据？" % plan_txt)
-            box.setInformativeText("勾选 = 保留用户数据（不擦 userdata）—— 仅镜像与当前系统版本一致时可用\n不勾 = 不保留（刷完后擦除 userdata）")
+            box.setInformativeText("勾选 = 保留用户数据（不擦 userdata）—— 仅镜像与当前系统版本一致时可用\n不勾 = 清除数据 —— ⚠ 当前工具无法实现（这台 DA 的 erase 不支持）\n    → 刷完请进 Recovery：清除数据 → 格式化数据分区")
             cb = QCheckBox("保留数据（不擦 userdata）")
-            cb.setChecked(False)
+            cb.setChecked(True)
             box.setCheckBox(cb)
             box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
             box.setDefaultButton(QMessageBox.No)
@@ -2323,7 +2335,7 @@ class Bridge(QObject):
             return
         self.log("ok" if ok == n else "err", "刷入完成：%d/%d 个分区" % (ok, n))
         if not keep_data:
-            self._wipe_data_partitions()
+            self._clear_data_unavailable()
         self.toast.emit("刷入完成 %d/%d" % (ok, n), "ok" if ok == n else "err")
 
     def _parse_scatter(self, path):
