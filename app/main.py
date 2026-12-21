@@ -36,6 +36,13 @@ if _rc is not None:
 # ---- 打包后：`exe --mtk ...` 直接跑内置的 mtkclient CLI（等价 `python mtk.py ...`）----
 # 引擎子进程（连接 / 常驻 server）走这里，不能再启动 GUI。
 if "--mtk" in sys.argv[1:]:
+    # 引擎子进程 stdio 强制 UTF-8：否则 Windows 上 stdin 会按 GBK 解码 →
+    # 带中文的镜像路径变乱码（如 刷机 → 鍒锋満）→ "Filename doesn't exists"。
+    for _sname in ("stdin", "stdout", "stderr"):
+        try:
+            getattr(sys, _sname).reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
     _i = sys.argv.index("--mtk")
     _args = sys.argv[_i + 1:]
     _eng = os.path.join(_MEI, "engine") if _FROZEN else os.path.join(

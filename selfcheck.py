@@ -114,6 +114,10 @@ def bridge_check():
         "def flashSystemPackage" in src and "backend.flashSystemPackage()" in qmlflash)
     chk("系统包映射 _plan_system_pkg + 读 super LP metadata",
         "def _plan_system_pkg" in src and "def _read_super_lp" in src)
+    chk("系统包逻辑映射容忍 0 字节 _a/_b 槽（其它机器 40 个 LP）", 'int(lp.get("size") or 0) > 0' in src)
+    chk("引擎 --mtk 子进程 stdio 强制 UTF-8（中文路径不乱码）",
+        "reconfigure(encoding=\"utf-8\"" in read(os.path.join(APP, "main.py")))
+    chk("系统包写入 fail-fast（失败即停）", "aborted = True" in src and "系统包完整刷写中止" in src)
 
 
 def command_audit():

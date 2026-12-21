@@ -1787,11 +1787,14 @@ class Bridge(QObject):
                 else:
                     unmatched.append(nm + "（镜像大于分区）")
             elif nm in logical:
-                lps = logical[nm]
-                if all(size <= lp["size"] for lp in lps):
+                # 有的机器 super 里同时有 _a / _b（未用槽 0 字节，如 system_a 923MB / system_b 0B）。
+                # 只选「size>0 且装得下」的逻辑分区，不能要求全部槽都装得下 → 否则会全判未匹配（0 逻辑）。
+                lps = [lp for lp in logical[nm]
+                       if int(lp.get("size") or 0) > 0 and size <= int(lp["size"])]
+                if lps:
                     log_items.append((nm, path, size, lps))
                 else:
-                    unmatched.append(nm + "（镜像大于逻辑分区）")
+                    unmatched.append(nm + "（镜像大于逻辑分区/无可用槽）")
             elif nm == "preloader_raw":
                 skipped.append(nm)
             else:
@@ -1824,6 +1827,12 @@ class Bridge(QObject):
             return
         gpt_names = {p["name"]: p for p in self._partitions}
         spd = self._read_super_lp()
+        if spd:
+            _pl = spd.get("partitions", [])
+            _zero = sum(1 for x in _pl if not x.get("size"))
+            self.log("info", "super LP：%d 个逻辑分区（%d 个 size=0 的未用槽，忽略）" % (len(_pl), _zero))
+        else:
+            self.log("warn", "super LP metadata 读不到 → 本次只写 GPT 分区，逻辑分区（system/vendor…）不会写！")
         gpt_items, log_items, skipped, unmatched = self._plan_system_pkg(imgs, gpt_names, spd)
         if not gpt_items and not log_items:
             self.log("err", "没匹配到可刷的镜像（目录对吗？）：%s" % d)
@@ -1839,6 +1848,8 @@ class Bridge(QObject):
             plan_lines.append("跳过: " + ", ".join(skipped))
         if unmatched:
             plan_lines.append("未匹配（忽略）: " + ", ".join(unmatched))
+        if unmatched:
+            self.log("warn", "未匹配（忽略，%d 个）：%s" % (len(unmatched), ", ".join(unmatched)))
         okc, keep = self._flash_confirm("\n".join(plan_lines))
         if not okc:
             self.log("info", "已取消系统包刷写")
@@ -1860,6 +1871,7 @@ class Bridge(QObject):
         total = sum(len(x[3]) for x in gpt_items) + sum(len(x[3]) for x in log_items)
         step = 0
         ok = fail = 0
+        aborted = False
 
         def tick(label):
             self._op_detail_base = label
@@ -1881,11 +1893,18 @@ class Bridge(QObject):
                 if rc != 0 or ("Failed to " in text) or ("Error on " in text):
                     fail += 1
                     self.log("err", "✗ %s ← %s 失败 rc=%s" % (tgt, nm, rc))
+                    aborted = True
                 else:
                     ok += 1
                     self.log("ok", "✓ %s ← %s" % (tgt, nm))
                 step += 1
+                if aborted:
+                    break
+            if aborted:
+                break
         for nm, path, size, lps in log_items:
+            if aborted:
+                break
             for lp in lps:
                 if self._cancel.is_set():
                     self.log("warn", "⏹ 已停止（%d/%d 已完成）" % (step, total))
@@ -1899,12 +1918,20 @@ class Bridge(QObject):
                 if rc != 0 or ("Failed to " in text) or ("Error on " in text):
                     fail += 1
                     self.log("err", "✗ super 逻辑 %s 失败 rc=%s" % (lp["name"], rc))
+                    aborted = True
                 else:
                     ok += 1
                     self.log("ok", "✓ super 逻辑 %s ← %s（0x%X）" % (lp["name"], nm, abs_off))
                 step += 1
+                if aborted:
+                    break
         if self._cancel.is_set():
             self.log("warn", "⏹ 已停止（%d/%d 已完成）" % (step, total))
+            return
+        if aborted:
+            self.log("err", "系统包完整刷写中止：第 %d/%d 步失败 → 后续不再写（已成功 %d）" % (step, total, ok))
+            self.log("err", "建议：重连（重进 Preloader）后再试；若反复 xread: Wrong length / Read flash isn't supported → DA 状态坏了")
+            self.toast.emit("系统包刷写中止 %d/%d" % (ok, total), "err")
             return
         if not keep_data:
             self._clear_data_unavailable()
