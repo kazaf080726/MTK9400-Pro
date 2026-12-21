@@ -1,0 +1,8 @@
+# MTK DeepLoader 运行依赖（与 pyproject.toml 的 dependencies 一致）
+# 安装：python -m pip install -r requirements.txt
+PySide6==6.12.1
+pyusb==1.3.1
+pyserial==3.5
+pycryptodome==4.7.0
+pycryptodomex==3.24.2
+colorama==0.4.6

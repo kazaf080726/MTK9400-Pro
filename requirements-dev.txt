@@ -1,0 +1,4 @@
+# 构建 / 自检依赖（在 requirements.txt 之外）
+# 安装：python -m pip install -r requirements-dev.txt
+-r requirements.txt
+pyinstaller==6.22.3

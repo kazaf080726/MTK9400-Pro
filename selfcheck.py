@@ -138,6 +138,41 @@ def command_audit():
     return top
 
 
+def portability_check():
+    """工程化 / 可移植性：不写死绝对路径、有依赖声明、--mtk 也走版本检查。"""
+    need = ["pyproject.toml", "requirements.txt", "requirements-dev.txt", "run.cmd", "build_exe.py", "selfcheck.py"]
+    miss = [f for f in need if not os.path.exists(os.path.join(ROOT, f))]
+    chk("工程/依赖文件齐全 (pyproject + requirements)", not miss, str(miss))
+    try:
+        import tomllib
+        pj = tomllib.loads(read(os.path.join(ROOT, "pyproject.toml")))
+        pr = pj.get("project", {})
+        chk("pyproject 声明依赖与 Python 版本", len(pr.get("dependencies", [])) >= 5 and "requires-python" in pr,
+            "%d deps, %s" % (len(pr.get("dependencies", [])), pr.get("requires-python")))
+    except Exception as e:
+        chk("pyproject 可解析", False, str(e))
+    import re as _re
+    _tc = "Tool" + "chains"
+    pat = _re.compile(r"[A-Za-z]:[\\/](?:Users|" + _tc + r"|Windows|Program)|" + _tc)
+    files = [os.path.join(ROOT, f) for f in ("run.cmd", "build_exe.py", "selfcheck.py")]
+    for d, _, fs in os.walk(APP):
+        for f in fs:
+            if f.endswith((".py", ".qml", ".md")):
+                files.append(os.path.join(d, f))
+    bad = []
+    for f in files:
+        for i, line in enumerate(read(f).splitlines(), 1):
+            if pat.search(line):
+                bad.append("%s:%d" % (os.path.relpath(f, ROOT), i))
+    chk("源码/脚本无写死的绝对路径", not bad, str(bad[:5]))
+    main_src = read(os.path.join(APP, "main.py"))
+    chk("main.py: python_pin.enforce 在 --mtk 分支之前",
+        main_src.find("python_pin.enforce(") >= 0 and main_src.find("python_pin.enforce(") < main_src.find('"--mtk" in sys.argv'))
+    pin_src = read(os.path.join(APP, "python_pin.py"))
+    chk("python_pin 便携（MTKDL_PYTHON / .venv，无固定机器路径）",
+        "MTKDL_PYTHON" in pin_src and ".venv" in pin_src and ("Tool" + "chains") not in pin_src)
+
+
 def archive_check():
     from PyInstaller.archive.readers import CArchiveReader
     a = CArchiveReader(EXE)
@@ -170,6 +205,7 @@ def exe_run():
     chk("exe --selftest", r.returncode == 0 and "SELFTEST OK" in (r.stdout or ""),
         ("rc=%s" % r.returncode) + " " + (r.stdout or "").strip().splitlines()[-1][:100])
     shot = os.path.join(ROOT, "_ai-workspace", "shots", "exe_selftest_page6.png")
+    os.makedirs(os.path.dirname(shot), exist_ok=True)
     r2 = subprocess.run([EXE, "--screenshot", shot, "--page", "6", "--delay", "1800"],
                         capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
     chk("exe --screenshot 出图", r2.returncode == 0 and os.path.exists(shot) and os.path.getsize(shot) > 20000,
@@ -190,6 +226,7 @@ def exe_run():
 
 
 def main():
+    portability_check()
     qml_check()
     catalog_check()
     bridge_check()

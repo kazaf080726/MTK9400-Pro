@@ -3,19 +3,35 @@
 """MTK DeepLoader 入口。
 
 用法:
-  python main.py                     启动界面
-  python main.py --selftest          自检（加载 QML，检查根对象，退出码 0/1）
-  python main.py --screenshot out.png [--page N] [--demo-connect]
-                                    离屏/窗口截图（开发用）
+  python app/main.py                  启动界面
+  python app/main.py --selftest       自检（加载 QML，检查根对象，退出码 0/1）
+  python app/main.py --screenshot out.png [--page N] [--demo-connect]
+                                      离屏/窗口截图（开发用）
+  python app/main.py --mtk <参数...>   直接跑内置 mtkclient CLI（引擎子进程用）
 
-Python 版本被锁死为 D:\\Toolchains\\venvs\\mtk9400 里的 3.13.14：
-从别的 Python 启动时，会在 import PySide6 之前自动重定向到它（见 python_pin.py）。
+源码模式要求 Python 3.13.x（见 python_pin.py）：当前解释器不是 3.13 时会自动找
+`.venv` / `$MTKDL_PYTHON` 重新执行；找不到就提示怎么准备环境（uv sync / pip）。
+打包后的 exe 自带解释器，不经过这一步。
 """
 import os
 import sys
 
 _FROZEN = getattr(sys, "frozen", False)
 _MEI = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(sys.executable))) if _FROZEN else None
+
+if _FROZEN:
+    APP_DIR = os.path.join(_MEI, "app")
+else:
+    APP_DIR = os.path.dirname(os.path.abspath(__file__))
+if APP_DIR not in sys.path:
+    sys.path.insert(0, APP_DIR)
+
+# ---- 0) 版本检查：必须在 import PySide6 之前，也必须在 --mtk 分支之前（源码模式同样受约束）----
+import python_pin  # noqa: E402
+
+_rc = python_pin.enforce(os.path.abspath(__file__))
+if _rc is not None:
+    sys.exit(_rc)
 
 # ---- 打包后：`exe --mtk ...` 直接跑内置的 mtkclient CLI（等价 `python mtk.py ...`）----
 # 引擎子进程（连接 / 常驻 server）走这里，不能再启动 GUI。
@@ -36,20 +52,6 @@ if "--mtk" in sys.argv[1:]:
         import traceback
         traceback.print_exc()
         sys.exit(1)
-
-if _FROZEN:
-    APP_DIR = os.path.join(_MEI, "app")
-else:
-    APP_DIR = os.path.dirname(os.path.abspath(__file__))
-if APP_DIR not in sys.path:
-    sys.path.insert(0, APP_DIR)
-
-# ---- 0) 版本锁：必须在 import PySide6 之前（python_pin 只用标准库）----
-import python_pin  # noqa: E402
-
-_rc = python_pin.enforce(os.path.abspath(__file__))
-if _rc is not None:
-    sys.exit(_rc)
 
 try:
     import mtk_deps  # noqa: E402  （打包用：让 PyInstaller 收集 mtkclient 的第三方依赖）
@@ -123,8 +125,8 @@ def main() -> int:
     if "--selftest" in args:
         print("QML loaded: %s root objects" % len(engine.rootObjects()))
         print("python: %s" % python_pin.current_info())
-        print("pinned-runtime: %s (required %s @ %s)"
-              % (python_pin.is_pinned(), python_pin.PINNED_VERSION, python_pin.VENV_DIR))
+        print("python-ok: %s (source mode needs Python %d.%d.x)"
+              % (python_pin.is_pinned(), python_pin.SERIES[0], python_pin.SERIES[1]))
         print("SELFTEST OK")
         return 0
 
