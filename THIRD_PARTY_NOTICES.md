@@ -14,12 +14,14 @@
 - **更正与致歉**：此前 README、交付文档与 Release 说明中的“参考仓库只读”“全部文案重写、代码独立实现”“实现与文案均为本工具独立重写”等表述不准确；特此更正并致歉。历史文档正文保留以存证，相关来源与许可以本声明及根目录 `LICENSE` 为准。
 - 上游完整源码：<https://github.com/ZXCLF/MTKFlasher>。本仓库中与 MTKFlasher 对应的源码已按 GPLv3 一并公开。
 
-## 2. mtkclient / mtk.py（旧引擎）
+## 2. mtkclient / mtk.py（底层引擎）
 
-- 版权/维护：B.Kerler 等；Xyzstk fork（含 DA1 HeapBait，PR #414）
-- 许可：GNU GPL v3；位于 `legacy/MTK DeepLoader/engine/`，原始许可全文见 `legacy/MTK DeepLoader/engine/LICENSE`。
-- 旧仓库 v2.1.1 的完整源码（含 engine 原始版本）已恢复到 tag `v2.1.1`；`legacy/MTK DeepLoader/` 是 v15.1.0 构建时使用的旧引擎源码快照，包含本项目对 `mtkclient/Library/DA/mtk_da_handler.py`、`mtkclient/Library/DA/xmlflash/xml_lib.py`、`mtkclient/Library/mtk_main.py` 等文件的本地修改；这些修改同样按 GPLv3 提供。
-- 上游：<https://github.com/bkerler/mtkclient>
+- **上游基线**：[bkerler/mtkclient](https://github.com/bkerler/mtkclient)，GPL-3.0；本工具所用引擎基于提交 `f591dcffa90684ea6e6973c373dd06a8a0a5c640`（2026-11-25）。
+- **本工具修改版（独立 fork）**：[kazaf080726/mtkclient](https://github.com/kazaf080726/mtkclient) — 分支/标签 `mtkpreloader-tools-15.1.0`（<https://github.com/kazaf080726/mtkclient/tree/mtkpreloader-tools-15.1.0>）。相对上游修改 23 个文件、新增 10 个文件；保留上游 `LICENSE`、`tests/` 与完整源码；修改清单见该 fork 的 `MTKPRELOADER_TOOLS_MODIFICATIONS.md`。
+- **版权/维护**：B.Kerler 与 mtkclient 贡献者；其中 DA1 HeapBait / `heapbait_sram` 相关内容来自 Xyzstk fork（PR #414）；本项目修改由 MTKPreloader Tools 维护者完成。
+- **许可**：GNU GPL v3；`legacy/MTK DeepLoader/engine/LICENSE` 为上游许可全文。
+- **本仓库构建快照**：`legacy/MTK DeepLoader/engine/`（与 fork 分支的引擎文件一致；构建时复制到 `MTK DeepLoader/engine`）。
+- 旧仓库 v2.1.1 的完整源码（含 engine 原始版本）已恢复到 tag `v2.1.1`；本地修改同样按 GPLv3 提供。
 
 ## 3. 其他随包 / 构建组件
 

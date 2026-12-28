@@ -10,7 +10,8 @@
 ## 来源与许可
 
 - 旧仓库 v2.1.1 曾以 **GNU GPL v3** 发布；原始完整源码（含 `app/`、`engine/`、`tools/`、`LICENSE`、`THIRD_PARTY_NOTICES.md`）已恢复到本仓库 tag **`v2.1.1`**（以及 `v1.0.0`、`v2.0.0`、`v2.0.1`、`v2.1.0`）。
-- 本快照中的 `engine/LICENSE` 为 **mtkclient** 的 GPLv3 许可全文（B.Kerler 等；Xyzstk fork）。本目录根 `LICENSE` 为旧项目 GPLv3 许可；`THIRD_PARTY_NOTICES_legacy.md` 为旧版第三方声明（历史文本）。
+- 本快照中的 `engine/` 是基于 **[bkerler/mtkclient](https://github.com/bkerler/mtkclient)**（GPL-3.0，基线提交 `f591dcf`，2026-11-25）的修改版；独立 fork/源码：<https://github.com/kazaf080726/mtkclient>（分支/标签 `mtkpreloader-tools-15.1.0`；相对上游修改 23 个文件、新增 10 个文件，保留上游 LICENSE、tests 与修改清单 `MTKPRELOADER_TOOLS_MODIFICATIONS.md`）。`engine/LICENSE` 为上游 GPLv3 许可全文；版权归 B.Kerler 与 mtkclient 贡献者所有，DA1 HeapBait 相关来自 Xyzstk fork（PR #414）。
+- 本目录根 `LICENSE` 为旧项目 GPLv3 许可；`THIRD_PARTY_NOTICES_legacy.md` 为旧版第三方声明（历史文本）。
 - 本项目的修改同样按 GPLv3 提供。旧版第三方声明中“界面与流程参考……”等描述不代表代码复用情况；**当前源码的完整来源/许可说明以仓库根目录 `THIRD_PARTY_NOTICES.md` 为准**。
 
 ## 未包含的运行期文件

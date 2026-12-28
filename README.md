@@ -171,6 +171,7 @@ MTKPreloader Tools 的 **安装器、卸载器、主程序全部内嵌 `requireA
 
 - **完整源码**：`main` 分支为 v15.1.0 源码（`backend/`、`ui/`、`installer/`、`_installer/`、`tests/`、`legacy/MTK DeepLoader/` 等）；`v15.1.0` tag 对应同一提交。
 - **旧版本源码**：`v1.0.0`、`v2.0.0`、`v2.0.1`、`v2.1.0`、`v2.1.1` 的源码与 GPLv3 `LICENSE` 已恢复到各自 tag；旧 Release 二进制与 SHA256 资产保留。
+- **底层引擎（mtkclient）**：基于 [bkerler/mtkclient](https://github.com/bkerler/mtkclient)（GPL-3.0，基线提交 `f591dcf`，2026-11-25）的修改版；完整修改版源码、上游 tests 与 LICENSE 已公开在独立 fork [kazaf080726/mtkclient](https://github.com/kazaf080726/mtkclient)，分支/标签 `mtkpreloader-tools-15.1.0`；修改清单见该 fork 的 `MTKPRELOADER_TOOLS_MODIFICATIONS.md`。
 - **许可证**：本仓库以 **GNU GPL v3** 发布，全文见 [`LICENSE`](LICENSE)；第三方组件与来源声明见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
 - **来源与致谢**：本工具的部分实现与文案复用/改写自 **MTKFlasher**（<https://github.com/ZXCLF/MTKFlasher>，GPL-3.0，版权归其作者 ZXCLF 等所有）。包括 `backend/vendor/` 下的 `lk_patch`、`payload_dumper`、`oplus_super_packer`（含 `partition_tools`），以及 `rawaddr`、`gptstudio`、`firmware`、`server` 与 Web UI 中的部分逻辑/文案。
 - **更正声明**：此前 README、交付文档与 Release 说明中“参考仓库只读”“全部文案重写、代码独立实现”等表述不准确，特此更正并致歉。历史正文保留以存证，相关来源与许可以 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) 为准。
@@ -232,7 +233,7 @@ A：面向 MTK9400 / MT6991（C16 / C17）与同系列 MediaTek 设备；具体�
 - 本工具涉及设备底层分区读写、擦除、刷写与 GPT 修改，**操作有风险**；请先完整备份，并只在**你拥有或获授权的设备**上使用。
 - 因误操作、固件不匹配、断电、驱动 / 环境问题等导致的设备故障或数据丢失，作者与贡献者不承担责任。
 - 本工具为社区维护，与 MediaTek / OPPO / OnePlus / vivo 等厂商无关联；文中提及的商标与组件归各自权利人所有。
-- 第三方组件（7-Zip、mtkclient、payload_dumper、lk_patch、oplus_super_packer、superparse、Python、Qt、WebView2 等）遵循其各自许可；其中 `lk_patch`、`payload_dumper`、`oplus_super_packer` 及部分模块/文案来自 MTKFlasher（GPLv3，作者 ZXCLF），详见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
+- 第三方组件（7-Zip、mtkclient、payload_dumper、lk_patch、oplus_super_packer、superparse、Python、Qt、WebView2 等）遵循其各自许可；底层引擎基于 [bkerler/mtkclient](https://github.com/bkerler/mtkclient) 的修改版（fork：[kazaf080726/mtkclient](https://github.com/kazaf080726/mtkclient)，tag `mtkpreloader-tools-15.1.0`）；其中 `lk_patch`、`payload_dumper`、`oplus_super_packer` 及部分模块/文案来自 MTKFlasher（GPLv3，作者 ZXCLF），详见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
 
 ---
 
