@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;color:#eef4ff;background:#04070f;overflow:hidden;-webkit-font-smoothing:antialiased}
+.bg{position:fixed;inset:0;background:radial-gradient(120% 95% at 50% 0%,#0a1a36 0%,#050a16 56%,#04070f 100%)}
+.orb{position:absolute;border-radius:50%;filter:blur(92px);opacity:.46}
+.o1{width:620px;height:620px;left:-220px;top:-300px;background:#1e40af}
+.o2{width:560px;height:560px;right:-200px;top:-220px;background:#0e7490}
+.o3{width:720px;height:520px;left:26%;bottom:-430px;background:#3730a3}
+.grid{position:absolute;inset:0;opacity:.5;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(92% 82% at 50% 28%,#000 0%,transparent 80%)}
+.vig{position:absolute;inset:0;background:radial-gradient(120% 100% at 50% 40%,transparent 55%,rgba(0,0,0,.55) 100%)}
+.wrap{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:26px}
+.iconwrap{position:relative;width:156px;height:156px;margin-bottom:26px}
+.iconwrap::before{content:"";position:absolute;inset:-26px;border-radius:52px;background:radial-gradient(circle,rgba(124,196,255,.42),transparent 68%);filter:blur(18px)}
+.iconwrap img{position:relative;width:156px;height:156px;border-radius:44px;box-shadow:0 30px 70px rgba(2,8,24,.6), inset 0 1px 0 rgba(255,255,255,.4)}
+h1{font-size:34px;font-weight:700;letter-spacing:.4px;line-height:1.2}
+h1 em{font-style:normal;background:linear-gradient(120deg,#7cc4ff,#5eead4 55%,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin-top:14px;font-size:15px;color:#9db0d0;letter-spacing:1px}
+.tip{margin-top:8px;font-size:11.5px;color:#6f82a3;letter-spacing:1.4px}
+.bar{width:260px;height:6px;border-radius:99px;background:#0e1830;overflow:hidden;margin-top:46px;box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
+.bar i{display:block;width:118px;height:100%;margin-left:70px;border-radius:99px;background:linear-gradient(90deg,#7cc4ff,#5eead4);box-shadow:0 0 18px rgba(94,234,212,.5)}
+.foot{position:absolute;bottom:22px;left:0;right:0;text-align:center;font-size:10.5px;color:#55678a;letter-spacing:.8px}
+</style>
+</head>
+<body>
+<div class="bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grid"></div><div class="vig"></div></div>
+<div class="wrap">
+  <div class="iconwrap"><img src="assets/appicon_256.png" alt=""></div>
+  <h1>MTKPreloader <em>Tools</em></h1>
+  <div class="sub">正在启动…</div>
+  <div class="tip">LIQUID GLASS · 原生渲染</div>
+  <div class="bar"></div>
+</div>
+<div class="foot">Kazaf-DeepSeek harness</div>
+</body>
+</html>

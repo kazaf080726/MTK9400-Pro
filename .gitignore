@@ -1,26 +1,35 @@
-# Python
+# 构建 / 运行产物（不提交）
+/dist/
+/_data/
+/_installer/payload/
+/_installer/_build/
+/ui/release/
+/ui/debug/
+/_webview2/
+/_ui_boottest/
+/_ui_boottest2/
+/_ui_mocktest/
+
+# Python / Qt / C++ 产物
 __pycache__/
-*.py[cod]
-.venv/
-venv/
+*.pyc
+*.pyo
+*.o
+*.obj
+*.moc
+/ui/Makefile
+/ui/Makefile.Debug
+/ui/Makefile.Release
+/ui/.qmake.stash
 
-# PyInstaller / build artifacts
-_build_stage/
-_build_work/
-dist/
-build/
+# 自检 / 截图临时文件
+/ui_page_*.png
+/ui_connect.png
+/ui_selftest.txt
 
-# Runtime data
-_ai-workspace/
-MTKDeepLoader_Data/
-backups/
-logs/
-*.log
-.state
-.state.*
-hwparam.json
-
-# OS
-Thumbs.db
-desktop.ini
-.DS_Store
+# 旧引擎源码快照中的运行期状态（不作为源码提交）
+/legacy/MTK DeepLoader/engine/logs/
+/legacy/MTK DeepLoader/engine/.state*
+/legacy/MTK DeepLoader/engine/hwparam.json
+/legacy/MTK DeepLoader/.venv/
+/legacy/MTK DeepLoader/dist/
